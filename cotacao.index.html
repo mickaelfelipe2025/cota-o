@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Cotação</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{font-family:Arial;padding:20px;background:#f5f5f5}
+h1{text-align:center}
+.container{background:#fff;padding:20px;border-radius:10px;box-shadow:0 0 10px rgba(0,0,0,0.1)}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#eee}
+input{width:100%;padding:5px}
+button{margin-top:20px;padding:10px 20px;border:none;background:#007bff;color:#fff;border-radius:5px;cursor:pointer}
+button:hover{background:#0056b3}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Lista de Cotação</h1>
+<label>Nome da Loja:</label>
+<input type="text" id="loja" placeholder="Digite o nome da loja">
+<table id="tabela">
+<thead>
+<tr>
+<th>Produto</th>
+<th>Quantidade</th>
+<th>Unidade</th>
+<th>Preço (R$)</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<button onclick="gerarPDF()">Gerar PDF</button>
+</div>
+
+<script>
+const itens = [
+["Cabo 1,5mm (preto)",8,"mt"],
+["Cabo 1,5mm (azul)",8,"mt"],
+["Cabo 4mm (preto)",20,"mt"],
+["Cabo 4mm (azul)",20,"mt"],
+["Cabo 4mm (verde)",20,"mt"],
+["Cabo 6mm (preto)",20,"mt"],
+["Cabo 6mm (azul)",20,"mt"],
+["Cabo 6mm (verde)",10,"mt"],
+["Cabo 10mm (preto)",3,"mt"],
+["Cabo 10mm (azul)",3,"mt"],
+["Cabo NU 10mm",20,"mt"],
+["Joelho com janela 3/4",20,"um"],
+["QDC p/4 disjuntores",1,"um"],
+["QDC p/8 disjuntores",1,"um"],
+["IDR 25A",1,"um"],
+["DPS 40K",2,"um"],
+["Disjuntor 25A",2,"um"],
+["Disjuntor 16A",2,"um"],
+["Eletroduto de PVC 3/4 3mt",10,"um"],
+["Caixa de passagem 4x2",8,"um"],
+["Conector a mola wago 221",10,"um"],
+["Fita isolante",1,"um"],
+["Tomada simples p/caixa 4x2 20A",2,"um"],
+["Interruptor simples p/caixa 4x2",1,"um"],
+["Plafon",1,"um"],
+["Lampada 50w",1,"um"],
+["Barramento Pente 12 polos",2,"um"],
+["Barra de aterramento 2mt",3,"um"],
+["Conector p/aterramento",6,"um"],
+["Balde de inspeção p/aterramento",3,"um"],
+["Terminal tubular tipo ilhos 4mm",30,"um"],
+["Terminal tubular tipo ilhos 6mm",10,"um"],
+["Terminal tubular tipo ilhos 10mm",6,"um"],
+["Abraçadeira tipo grampo klik 3/4",20,"um"],
+["Parafuso com bucha 6mm",30,"um"],
+["Luva unidut galvanizado 3/4",20,"um"],
+["Adaptador unidut pvc 3/4",20,"um"]
+];
+
+const tbody = document.querySelector("#tabela tbody");
+
+itens.forEach(item => {
+let tr = document.createElement("tr");
+tr.innerHTML = `
+<td>${item[0]}</td>
+<td>${item[1]}</td>
+<td>${item[2]}</td>
+<td><input type="number" step="0.01"></td>
+`;
+tbody.appendChild(tr);
+});
+
+async function gerarPDF(){
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF();
+
+let loja = document.getElementById("loja").value || "Não informado";
+
+let y = 10;
+doc.text(`Loja: ${loja}`, 10, y);
+y += 10;
+
+doc.text("Produto | Qtd | Preço", 10, y);
+y += 5;
+
+const rows = document.querySelectorAll("tbody tr");
+
+rows.forEach(row => {
+let cols = row.querySelectorAll("td");
+let nome = cols[0].innerText;
+let qtd = cols[1].innerText;
+let preco = cols[3].querySelector("input").value || "-";
+
+if(y > 280){
+doc.addPage();
+y = 10;
+}
+
+doc.text(`${nome} | ${qtd} | R$ ${preco}`, 10, y);
+y += 7;
+});
+
+doc.save("cotacao.pdf");
+}
+</script>
+</body>
+</html>
